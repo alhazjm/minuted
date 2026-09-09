@@ -1,0 +1,49 @@
+{
+ "format": "full",
+ "speaker_map": [
+  {
+   "speaker": "A",
+   "name": "Dana Reyes"
+  },
+  {
+   "speaker": "B",
+   "name": "Alex"
+  }
+ ],
+ "tl_dr": "Dana and Alex reviewed invoicing and the platform. Invoicing goes into the platform. Alex owes the revised plan.",
+ "key_points": [],
+ "decisions": [
+  "Invoicing sits inside the platform (Dana)"
+ ],
+ "pending": [
+  "Fabrikam vs Plumsail consolidation (Dana, after walkthrough)"
+ ],
+ "risks": [
+  "Otter unreliable"
+ ],
+ "actions": [
+  {
+   "owner": "Alex",
+   "task": "Send the revised delivery plan",
+   "due": "2026-08-19",
+   "due_assumed": false,
+   "priority": "high"
+  },
+  {
+   "owner": "Alex",
+   "task": "Evaluate SuiteDash as a white-label base",
+   "due": "2026-08-26",
+   "due_assumed": true,
+   "priority": "normal"
+  }
+ ],
+ "open_questions": [
+  "Fabrikam vs Plumsail consolidation"
+ ],
+ "next_meeting": "2026-08-19 16:30, Green Room, Cove",
+ "new_terms": [
+  "Sweet Dash",
+  "Green Room",
+  "Cove"
+ ]
+}

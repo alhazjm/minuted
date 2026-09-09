@@ -1,0 +1,10 @@
+{
+  "id": "aai_test_1", "status": "completed", "audio_duration": 600, "language_code": "en",
+  "text": "Hi this is Dana. Hi Dana it's Alex. And Sam is here too. Great. So the Fabricam platform and zero invoicing.",
+  "utterances": [
+    {"speaker": "A", "start": 0, "end": 2000, "text": "Hi, this is Dana, and Sam is here with me."},
+    {"speaker": "B", "start": 2100, "end": 4000, "text": "Hi Dana, it's Alex. Thanks for the questionnaire."},
+    {"speaker": "A", "start": 4100, "end": 9000, "text": "So on Fabricam and zero invoicing, we decided invoicing goes into the platform. Alex, can you send the revised plan by Tuesday?"},
+    {"speaker": "B", "start": 9100, "end": 12000, "text": "Yes, I will send the revised delivery plan by Tuesday. And I will look into Sweet Dash."}
+  ]
+}

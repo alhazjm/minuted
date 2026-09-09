@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+*.m4a
+*.wav
+*.mp3
+*.mp4
+__pycache__/
+.venv/
+.pytest_cache/
+*.log
+.DS_Store
+Thumbs.db

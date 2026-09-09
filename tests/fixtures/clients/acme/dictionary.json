@@ -1,0 +1,13 @@
+{
+  "client": "acme",
+  "updated": "2026-09-01",
+  "people": ["Dana Reyes", "Dana", "Sam Lee", "Sam"],
+  "orgs": ["Acme Corp", "Acme", "Xero", "SuiteDash", "Plumsail", "Otter"],
+  "terms": ["white-label", "portal", "invoicing"],
+  "aliases": {
+    "Fabricam": "Fabrikam",
+    "Sweet Dash": "SuiteDash",
+    "SweetDash": "SuiteDash",
+    "zero": "Xero"
+  }
+}

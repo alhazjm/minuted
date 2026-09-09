@@ -1,0 +1,117 @@
+name: process-call
+# NOTE: repository_dispatch only fires if this file is on the DEFAULT branch, and always runs there.
+# Phone payload shape: body = {"event_type":"process-call","client_payload":{"upload_url":..,"client":..,"title":..,"date":..,"speakers":..}}
+# `date` (YYYY-MM-DD, phone-local), `speakers` and `diarization` are optional; blank date = today in CALL_TZ.
+
+on:
+  repository_dispatch:
+    types: [process-call]
+  workflow_dispatch:
+    inputs:
+      assemblyai_id: { description: "RE-RUN: existing transcript id (UUID like 379bc035-...) from a call's meta.json. Skips transcription. Leave upload_url blank.", required: false }
+      upload_url: { description: "NEW AUDIO ONLY: a full https://cdn.assemblyai.com/upload/... link. Not an id. Leave blank when using assemblyai_id.", required: false }
+      client: { description: "client slug (folder under clients/)", required: true, default: personal }
+      title: { description: "meeting title (becomes the folder suffix and email subject)", required: false, default: "" }
+      date: { description: "meeting date YYYY-MM-DD (blank = today)", required: false, default: "" }
+      speakers: { description: "expected speaker count (blank = client default)", required: false, default: "" }
+      diarization: { description: "standard | experimental (blank = client default in clients/index.json)", required: false, default: "" }
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: call-${{ github.event.client_payload.client || inputs.client }}-${{ github.event.client_payload.date || inputs.date || 'today' }}
+  cancel-in-progress: false
+
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ASSEMBLYAI_API_KEY: ${{ secrets.ASSEMBLYAI_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'openai' }}
+      LLM_MODEL: ${{ vars.LLM_MODEL }}
+      MY_NAMES: ${{ vars.MY_NAMES }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      NOTIFY_TO: ${{ secrets.NOTIFY_TO }}
+      NOTIFY_FROM: ${{ secrets.NOTIFY_FROM }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GITHUB_REPOSITORY: ${{ github.repository }}
+      P_UPLOAD_URL: ${{ github.event.client_payload.upload_url || inputs.upload_url }}
+      P_AAI_ID: ${{ github.event.client_payload.assemblyai_id || inputs.assemblyai_id }}
+      P_CLIENT: ${{ github.event.client_payload.client || inputs.client }}
+      P_TITLE: ${{ github.event.client_payload.title || inputs.title }}
+      P_DATE: ${{ github.event.client_payload.date || inputs.date }}
+      P_SPEAKERS: ${{ github.event.client_payload.speakers || inputs.speakers || '' }}
+      P_DIARIZATION: ${{ github.event.client_payload.diarization || inputs.diarization || '' }}
+      # Timezone used to derive the call date when the payload has no `date`. Runners are UTC, so a
+      # late-evening/early-morning local recording would otherwise be filed under the wrong day.
+      # Override with repo variable CALL_TZ (IANA name, e.g. Europe/London, Asia/Dubai).
+      CALL_TZ: ${{ vars.CALL_TZ || 'UTC' }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+
+      - run: pip install -q requests openai anthropic resend
+
+      - name: Resolve date + call dir
+        id: vars
+        run: |
+          DAY="${P_DATE:-$(TZ="$CALL_TZ" date +%F)}"
+          echo "day=$DAY" >> "$GITHUB_OUTPUT"
+          echo "P_DATE=$DAY" >> "$GITHUB_ENV"
+          # Defaults so a phone payload with blank fields still files somewhere sensible instead of failing.
+          if [ -z "${P_CLIENT:-}" ]; then echo "::warning::client was empty in the payload; defaulting to 'personal'"; echo "P_CLIENT=personal" >> "$GITHUB_ENV"; fi
+          if [ -z "${P_TITLE:-}" ]; then echo "::warning::title was empty in the payload; defaulting to 'untitled'"; echo "P_TITLE=untitled" >> "$GITHUB_ENV"; fi
+
+      - name: Transcribe (AssemblyAI)
+        id: transcribe
+        run: |
+          set -euo pipefail
+          echo "client=$P_CLIENT title=$P_TITLE date=$P_DATE speakers=${P_SPEAKERS:-} aai_id=${P_AAI_ID:-} upload_url_set=$([ -n "$P_UPLOAD_URL" ] && echo yes || echo no)"
+          ARGS=(--client "$P_CLIENT" --title "$P_TITLE" --date "$P_DATE")
+          if [ -n "${P_SPEAKERS:-}" ]; then ARGS+=(--speakers "$P_SPEAKERS"); fi
+          if [ -n "${P_DIARIZATION:-}" ]; then ARGS+=(--diarization "$P_DIARIZATION"); fi
+          if [ -z "${P_AAI_ID:-}" ] && [ -n "${P_UPLOAD_URL:-}" ] && ! echo "$P_UPLOAD_URL" | grep -qE '^https?://'; then
+            echo "::error::upload_url is not a URL ('$P_UPLOAD_URL'). If this is a transcript id, put it in the assemblyai_id box instead."; exit 1; fi
+          if [ -n "${P_AAI_ID:-}" ]; then ARGS+=(--assemblyai-id "$P_AAI_ID"); elif [ -n "${P_UPLOAD_URL:-}" ]; then ARGS+=(--upload-url "$P_UPLOAD_URL"); fi
+          python scripts/transcribe.py "${ARGS[@]}"
+
+      - name: Check call dir
+        run: |
+          test -n "${{ steps.transcribe.outputs.call_dir }}" || { echo "transcribe produced no call_dir"; exit 1; }
+          echo "call_dir=${{ steps.transcribe.outputs.call_dir }}"
+
+      - name: Summarise (Claude)
+        run: python scripts/summarise.py --call "${{ steps.transcribe.outputs.call_dir }}"
+
+      - name: Dictionary candidates
+        run: python scripts/update_dict.py --call "${{ steps.transcribe.outputs.call_dir }}"
+
+      - name: Commit artifacts
+        run: |
+          git config user.name "minuted[bot]"
+          git config user.email "minuted@users.noreply.github.com"
+          git add calls/ clients/*/dictionary-candidates.json
+          git diff --cached --quiet && echo "nothing to commit" || git commit -m "call: $P_CLIENT $P_DATE $P_TITLE"
+          git pull --rebase origin ${{ github.ref_name }} || true
+          git push origin HEAD:${{ github.ref_name }}
+
+      - name: Notify (email)
+        run: python scripts/notify.py --call "${{ steps.transcribe.outputs.call_dir }}"
+
+      - name: Create issues
+        run: python scripts/create_issues.py --call "${{ steps.transcribe.outputs.call_dir }}"
+
+      - name: Notify on failure
+        if: failure()
+        run: |
+          CALL="${{ steps.transcribe.outputs.call_dir }}"
+          if [ -z "$CALL" ]; then CALL="calls/${P_DATE}-${P_CLIENT}-failed"; mkdir -p "$CALL"; printf '{"client":"%s","title":"%s","date":"%s"}' "$P_CLIENT" "$P_TITLE" "$P_DATE" > "$CALL/meta.json"; fi
+          python scripts/notify.py --call "$CALL" --error "Step failed — see run ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" || true

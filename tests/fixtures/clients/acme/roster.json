@@ -1,0 +1,17 @@
+{
+  "client": "acme",
+  "updated": "2026-09-01",
+  "note": "Input to AssemblyAI Speaker Identification. Only list people who can actually be HEARD in the recording — listing a silent attendee invites a cluster to be assigned to them. These strings are sent to AssemblyAI and retained with the transcript, so descriptions stay role-based and carry no personal detail.",
+  "speakers": [
+    {
+      "name": "Alex Chen",
+      "company": "external consultant",
+      "description": "The external consultant, not an Acme employee. Presents the delivery plan and pricing, compares platform options, and asks how Acme's existing tools work. Brought the phone that is making this recording."
+    },
+    {
+      "name": "Dana Reyes",
+      "company": "Acme Corp",
+      "description": "Leads the engagement for Acme. Sets the agenda and raises the contract."
+    }
+  ]
+}

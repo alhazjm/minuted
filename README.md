@@ -1,15 +1,17 @@
 # minuted
 
+## "Wet Ink"
 
-| "Wet Ink" |everything else in this repo is _toner_. this section is written by me | 
+_Only this section is written by me; everything else in this repo is AI-assisted_
+
+**Tl;dr (What this does)** - One tap on your iPhone turns a meeting recording into a diarised transcript, a summary with action items, an email, and GitHub Issues — committed to a private repo you own. No app or subscription is needed (*a dictation model is needed). It works via an iOS Shortcut + one GitHub Actions workflow.
+
 |---|---|
 | **Why I built this** | 1. I realised I was at a disadvantage during f2f meetings with no Otter/Google/Zoom listening in; I still needed summaries and action items  <br>  2. I was determined that I did not need a Pocket/Plaud or an iPhone app equivalent.  |
 | **Status** | I use it extensively for offline meetings; a 90-minute meeting worked with no issues. I also find myself using it for planning family events. Tip: use an external mic for clearer audio, otherwise the iPhone mic is sufficient. |
 | **What I verified myself** | • I ran this myself end-to-end on my own phone on real meetings <br>• The cost figures are read from meta.json of real runs <br>• I built the Shortcut step-by-step on my phone (you need to have patience for this) <br>• The dictionary review loop works <br>• Emails arrived and issues were created  |
 | **What I didn't verify** | • This public copy has never processed a real call <br>• Competitor prices were checked once on 19 Aug 2026 - I've not ran a review since <br>• I have not tested this on non-English audio |
 | **Me vs AI** | • I set the workflow; I knew I wanted it to start with the iPhone and end with an email of the meeting summary and action items. <br>• I also knew I wanted - speaker diarisation; a vocab injection (for example within a particular project, the client/company names and jargon) that would self-improve over time; a processor capable of processing long audio files so there is no need for audio chunking; summary and action items stored as md within the project repo that serves as memory. <br>• The AI worked around the constraints that I set for it. I did the tests and the prompt & workflow refining. |
-
-Tl;dr (What this does) - One tap on your iPhone turns a meeting recording into a diarised transcript, a summary with action items, an email, and GitHub Issues — committed to a private repo you own. No app, no subscription: the "product" is an iOS Shortcut plus one GitHub Actions workflow.
 
 
 ## How

@@ -7,7 +7,6 @@ _Only this section is written by me; everything else in this repo is AI-assisted
 **Tl;dr (What this does)** - One tap on your iPhone turns a meeting recording into a diarised transcript, a summary with action items, an email, and GitHub Issues — committed to a private repo you own. No app or subscription is needed (*a dictation model is needed). It works via an iOS Shortcut + one GitHub Actions workflow.
 
 | | | 
-|---|---|
 | **Why I built this** | 1. I realised I was at a disadvantage during f2f meetings with no Otter/Google/Zoom listening in; I still needed summaries and action items  <br>  2. I was determined that I did not need a Pocket/Plaud or an iPhone app equivalent.  |
 | **Status** | I use it extensively for offline meetings; a 90-minute meeting worked with no issues. I also find myself using it for planning family events. Tip: use an external mic for clearer audio, otherwise the iPhone mic is sufficient. |
 | **What I verified myself** | • I ran this myself end-to-end on my own phone on real meetings <br>• The cost figures are read from meta.json of real runs <br>• I built the Shortcut step-by-step on my phone (you need to have patience for this) <br>• The dictionary review loop works <br>• Emails arrived and issues were created  |

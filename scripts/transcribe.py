@@ -130,6 +130,24 @@ def submit(upload_url: str, keyterms: list[str], smin: int | None, smax: int | N
     return r.json()["id"]
 
 
+def speaker_range(speakers: int | None, smin: int | None, smax: int | None,
+                  cfg: dict) -> tuple[int | None, int | None]:
+    """Resolve (min, max) for speaker_options: explicit --min/--max-speakers, else --speakers,
+    else the client's range in clients/index.json.
+
+    --speakers N is a head-count, and it becomes the cap exactly as given. It used to be sent as
+    min=N, max=N+1, which is the padding docs/speakers.md measures as the most damaging setting
+    (a junk cluster of backchannels), and it raised the floor to N as well, so the phone, which
+    sends the client's speakers_max, turned a 1..2 client into 2..3. The floor now stays at the
+    client's speakers_min when that is lower."""
+    if smin is not None or smax is not None:
+        return smin, smax
+    cmin, cmax = cfg.get("speakers_min"), cfg.get("speakers_max")
+    if speakers:
+        return (min(cmin, speakers) if cmin else speakers), speakers
+    return cmin, cmax   # deliberately NO literal fallback: a wrong guess is worse than none (see submit()).
+
+
 def poll(tid: str) -> dict:
     t0 = time.time()
     while True:
@@ -168,7 +186,7 @@ def main() -> None:
     ap.add_argument("--client", required=True)
     ap.add_argument("--title", default="")
     ap.add_argument("--date", default=today())
-    ap.add_argument("--speakers", type=int, default=None, help="shorthand: min=N, max=N+1")
+    ap.add_argument("--speakers", type=int, default=None, help="head-count for this call: max=N exactly, min=the client's speakers_min if lower")
     ap.add_argument("--min-speakers", type=int, default=None)
     ap.add_argument("--max-speakers", type=int, default=None)
     ap.add_argument("--language", default="en")
@@ -181,14 +199,9 @@ def main() -> None:
 
     merged = load_dictionary(a.client)
     keyterms, truncated = keyterms_list(merged)
-    smin, smax = a.min_speakers, a.max_speakers
-    if smin is None and smax is None and a.speakers:
-        smin, smax = a.speakers, a.speakers + 1
     idx = load_json(CALLS.parent / "clients" / "index.json", []) or []
     cfg = next((c for c in idx if c.get("slug") == a.client), {}) or {}
-    if smin is None and smax is None:
-        smin, smax = cfg.get("speakers_min"), cfg.get("speakers_max")
-        # deliberately NO literal fallback: a wrong guess is worse than none (see submit()).
+    smin, smax = speaker_range(a.speakers, a.min_speakers, a.max_speakers, cfg)
     diarization = a.diarization or cfg.get("diarization") or "standard"
     if diarization not in DIARIZATION_METHODS:
         raise SystemExit(f"clients/index.json: unknown diarization '{diarization}' for '{a.client}'; "

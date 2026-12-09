@@ -4,7 +4,18 @@ Placeholders used throughout: `<OWNER>` = your GitHub username, `<REPO>` = the n
 
 ## 1. Create your repo — PRIVATE
 
-Use this repository as a template (or fork and detach), name it whatever you like, and **make it private**. `calls/` will hold real names and real conversations; this is non-negotiable. Enable Actions (Settings → Actions → Allow all actions).
+Make a **private copy, not a fork**. A fork of a public repository is public, and GitHub will not let you change that, so a fork's first run would publish your meeting. Two ways to get a private copy, named whatever you like:
+
+- If the repo page shows a green **Use this template** button: tap it → *Create a new repository* → Visibility **Private**.
+- Otherwise, create an empty private repo `<REPO>` on GitHub and push a clone into it:
+
+```
+git clone https://github.com/alhazjm/minuted.git <REPO> && cd <REPO>
+git remote set-url origin https://github.com/<OWNER>/<REPO>.git
+git push -u origin main
+```
+
+`calls/` will hold real names and real conversations; this is non-negotiable. As a backstop the workflow stops before transcribing when it sees that the repository is public. Enable Actions (Settings → Actions → Allow all actions).
 
 ## 2. AssemblyAI account
 
@@ -98,7 +109,9 @@ Any step failure sends an error email linking to the run (fail loudly — no sil
 
 ## Data & retention
 
+- **Tell people you are recording.** Say so before you start, say where it goes (next line), and get their agreement. Whether a given meeting may be recorded at all is yours to check: the law where you are, your employer's policy, the client's contract or NDA.
+- Where a meeting travels: the audio goes to AssemblyAI; the full transcript goes to your LLM provider to be summarised, and is attached to the summary email, which passes through Resend on its way to `NOTIFY_TO`. The repo is the only place it is kept on purpose.
 - The repo stays private, always. Prune `calls/` older than 12 months unless flagged keep.
 - Audio never enters git (`.gitignore` blocks it; the design never brings it near the repo anyway).
 - AssemblyAI: opt out of training (step 2); async transcripts delete after 30 days on their side.
-- Client-facing artifacts (minutes) are **exported** into a client's own repo by copying `summary.md`; the raw transcript never leaves this repo.
+- Client-facing artifacts (minutes) are **exported** into a client's own repo by copying `summary.md`; the raw transcript is never part of what a client receives.

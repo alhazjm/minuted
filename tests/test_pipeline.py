@@ -186,3 +186,17 @@ def test_identify_drops_letter_as_name():
     # A letter is not a name: the gateway once answered {"A": "A"} with status success.
     assert identify._drop_letter_names({"A": "A", "B": "Sam", "C": "Sam Lee - 1"}) == {"B": "Sam", "C": "Sam Lee - 1"}
     assert identify._drop_letter_names({"A": "A"}) == {}
+
+
+def test_speakers_head_count_is_a_cap_and_never_padded():
+    acme = {"speakers_min": 3, "speakers_max": 5}
+    personal = {"speakers_min": 1, "speakers_max": 2}
+    # The phone sends the client's speakers_max as `speakers`. That used to become min=N, max=N+1.
+    assert transcribe.speaker_range(5, None, None, acme) == (3, 5)
+    assert transcribe.speaker_range(2, None, None, personal) == (1, 2)   # a solo memo is not forced to 2 voices
+    assert transcribe.speaker_range(4, None, None, acme) == (3, 4)       # per-call head-count below the client max
+    assert transcribe.speaker_range(2, None, None, acme) == (2, 2)       # the floor never sits above the head-count
+    assert transcribe.speaker_range(4, None, None, {}) == (4, 4)         # no client range: exact
+    assert transcribe.speaker_range(None, None, None, acme) == (3, 5)    # nothing passed: the client range
+    assert transcribe.speaker_range(None, None, None, {}) == (None, None)   # still no literal fallback
+    assert transcribe.speaker_range(5, 2, 3, acme) == (2, 3)             # explicit --min/--max win

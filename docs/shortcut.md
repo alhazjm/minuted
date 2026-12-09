@@ -28,7 +28,7 @@ From here, add actions in order: tap **Add Action** (or the search bar under the
 5. Search **`Get Dictionary from Input`** → add (input = the decoded text).
 6. Search **`Choose from List`** → add. Input = the dictionary from step 5. Prompt: `Which client?`
 7. Search **`Get Dictionary Value`** → add. **Get** *Value* for key `slug` in *Chosen Item*. Long-press the result → **Rename** → `client`.
-8. Search **`Get Dictionary Value`** → add. Key `speakers_max` in *Chosen Item*. Rename → `speakers`.
+8. Search **`Get Dictionary Value`** → add. Key `speakers_max` in *Chosen Item*. Rename → `speakers`. The Action uses this number as the call's upper cap exactly as sent, and takes the lower bound from the client's `speakers_min`.
 
 ## 2. Ask for the title and build the date
 

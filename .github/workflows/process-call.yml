@@ -13,7 +13,7 @@ on:
       client: { description: "client slug (folder under clients/)", required: true, default: personal }
       title: { description: "meeting title (becomes the folder suffix and email subject)", required: false, default: "" }
       date: { description: "meeting date YYYY-MM-DD (blank = today)", required: false, default: "" }
-      speakers: { description: "expected speaker count (blank = client default)", required: false, default: "" }
+      speakers: { description: "head-count for this call: used as the max exactly; min stays the client's speakers_min (blank = client range)", required: false, default: "" }
       diarization: { description: "standard | experimental (blank = client default in clients/index.json)", required: false, default: "" }
 
 permissions:
@@ -69,6 +69,17 @@ jobs:
           # Defaults so a phone payload with blank fields still files somewhere sensible instead of failing.
           if [ -z "${P_CLIENT:-}" ]; then echo "::warning::client was empty in the payload; defaulting to 'personal'"; echo "P_CLIENT=personal" >> "$GITHUB_ENV"; fi
           if [ -z "${P_TITLE:-}" ]; then echo "::warning::title was empty in the payload; defaulting to 'untitled'"; echo "P_TITLE=untitled" >> "$GITHUB_ENV"; fi
+
+      # calls/ holds real conversations. A fork of the public repo is public and cannot be made
+      # private, so the first run there would publish a meeting. Stop before anything is committed.
+      - name: Refuse to run in a public repo
+        env:
+          REPO_PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          if [ "$REPO_PRIVATE" = "false" ]; then
+            echo "::error::This repository is public, so calls/ would publish your meeting. Make a private copy (docs/setup.md step 1) and point the Shortcut at it."
+            exit 1
+          fi
 
       - name: Transcribe (AssemblyAI)
         id: transcribe

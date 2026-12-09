@@ -8,6 +8,8 @@ Everything in this page was measured on a real 80-minute, four-person, single-ph
 - `transcript-named.md` — derived by `scripts/identify.py`, which asks AssemblyAI's Speaker Identification to map letters to the people in `clients/<slug>/roster.json`. The summariser reads the named file when it exists, uses the labels exactly as given, and never renames anyone. An ambiguous speaker keeps its letter — the pipeline never guesses.
 - `corrections.json` — human overrides (below), applied on top and surviving re-runs.
 
+**Naming is not part of the one-tap run.** The Action stops at letters: the transcript it commits and emails says Speaker A, B, C, and the summary is written from those letters. `identify.py` is a command you run yourself, from a checkout with your keys in `.env`, for a client that has a `roster.json` (+USD 0.02 per recorded hour). To have the summary use the names, run `python scripts/summarise.py --call calls/<dir>` again afterwards and commit the folder; that rewrites `summary.md` and `actions.json`, and sends no second email and opens no Issues. The commands are under *Human corrections* below.
+
 `roster.json` lists only people who can actually be HEARD in the recording — a silent attendee invites a cluster to be assigned to them. Descriptions stay role-based (they are sent to the vendor and retained with the transcript):
 
 ```json
@@ -28,7 +30,7 @@ Diarisation had been 95.8% correct all along. The guessing layer swapped two ent
 
 ## Setting the speaker range
 
-`speakers_min` / `speakers_max` per client in `clients/index.json`; override per call from the phone.
+`speakers_min` / `speakers_max` per client in `clients/index.json`. A `speakers` number sent with a call is that call's head-count (the Shortcut sends the client's `speakers_max`; the *Run workflow* form has a box for it): it is used as the upper cap exactly as given, never padded, and the lower bound stays at the client's `speakers_min`.
 
 - **`speakers_max` is the dangerous parameter.** Set it to the exact head-count when you know the roster. Pad the lower bound if you pad anything; never the upper. Measured: widening max from 4 to 5 on a four-person recording produced a fifth cluster filled with 77 sub-second backchannels ("Yeah", "Okay", "Mm-hmm") — 15.6% of utterances, 1.5% of words — and dropped coverage from 95.8% to 75.4%, while fixing 1 of the 17 turns it was meant to fix.
 - **It is also a strict cap in the other direction.** More voices than the cap are *silently* merged into existing labels — nothing in the response says so. Pass a real head-count, or pass nothing: an over-split is visible, a silent merge is not. There is deliberately no default fallback.

@@ -27,7 +27,13 @@ GitHub Action
   → unknown terms → a review queue you promote by hand
 ```
 
+The one-tap run labels speakers with letters (A, B, C…). Putting names on them is a separate command you run by hand from a checkout: [docs/speakers.md](docs/speakers.md).
+
 Three rules hold it together: **audio never touches git** (only a URL travels) · **the dictionary never touches the phone** (keyterms merge inside the Action) · **nothing guesses** — vocabulary is human-promoted, ambiguous speakers stay letters, and `transcript.md` is never rewritten.
+
+## Before you record
+
+Tell everyone in the room that you are recording, and get their agreement. The audio goes to AssemblyAI; the transcript goes to your LLM provider and, attached to the summary email, through Resend to your inbox. Whether a given meeting may be recorded at all is yours to check: the law where you are, your employer's policy, the client's contract or NDA.
 
 ## Cost
 
@@ -35,7 +41,7 @@ Three rules hold it together: **audio never touches git** (only a URL travels) �
 
 ## Setup
 
-1. [Repo, secrets, AssemblyAI, Resend](docs/setup.md) — ~30 min. **Keep your copy PRIVATE**: `calls/` will hold real names and real conversations.
+1. [Repo, secrets, AssemblyAI, Resend](docs/setup.md) — ~30 min. **Keep your copy PRIVATE, and never make it by forking** (a fork of a public repo is always public): `calls/` will hold real names and real conversations.
 2. [Build the iOS Shortcut](docs/shortcut.md) — ~15 min, tap by tap.
 3. [Per-client dictionaries](docs/dictionaries.md) — the vocabulary loop.
 4. [Speaker attribution](docs/speakers.md) — read before trusting a transcript.

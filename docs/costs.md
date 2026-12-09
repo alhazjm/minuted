@@ -14,7 +14,7 @@ Volume assumption: 5 calls × 1.5 h a week ≈ **32 recorded hours/month**, one 
 
 | Option | USD/month | Records in-person from an iPhone? | Custom vocabulary | Where the output lives |
 |---|---|---|---|---|
-| **This pipeline** | **~9.1** usage-based (~0.43 per 90-min call) | Yes — Voice Memos → share sheet → one tap | **Per client**, up to 1,000 keyterms + deterministic aliases, human-reviewed candidates | Your private git repo + email + GitHub Issues. Transcript never leaves the repo |
+| **This pipeline** | **~9.1** usage-based (~0.43 per 90-min call) | Yes — Voice Memos → share sheet → one tap | **Per client**, up to 1,000 keyterms + deterministic aliases, human-reviewed candidates | Your private git repo + email (transcript attached) + GitHub Issues |
 | Otter Pro | 8.33 | Yes | 100 names + 100 terms, one list | Otter cloud; no API. 1,200 min/month cap = 20 h; 90-min cap per conversation |
 | Otter Business | 19.99 | Yes | 800 + 800, workspace-wide, one list | Otter cloud. Trains on your recordings by default |
 | Google Workspace Business Standard (Meet notes) | 14 | In-person mode on iOS from 31 Aug 2026 | None | Google Doc + recap email |
